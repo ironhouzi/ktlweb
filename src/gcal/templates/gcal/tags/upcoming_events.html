@@ -29,7 +29,7 @@
   <div class="accordion-content">
     <ul class="list arrow">
       {% for month, month_events in full.items %}
-        <li><a href="{% url 'display_month' month %}">{{ month|capfirst }} ({{ month_events|length }})</a></li>
+        <li><a href="{% url 'display_month' month %}{% if centre_query %}?{{ centre_query }}{% endif %}">{{ month|capfirst }} ({{ month_events|length }})</a></li>
       {% endfor %}
     </ul>
   </div>

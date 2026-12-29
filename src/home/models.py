@@ -59,16 +59,28 @@ class NewsFeedCountChoiceField(FieldBlock):
     )
 
 
+def calendar_choices():
+    from gcal.models import Centre
+
+    centres = Centre.objects.filter(calendar__public=True).order_by('title')
+    return centres.values_list('code', 'title')
+
+
 class UpcomingEventCentreChoiceField(FieldBlock):
-    field = forms.ChoiceField(
-        choices=(
-            ('ALL', 'Alle kalendre'),
-            ('KTL', 'Kalender for KTL'),
-            ('KSL', 'Kalender for KSL'),
-            ('FHT', 'Kalender for Frivillighetshuset'),
-        ),
-        initial='ALL'
+    field = forms.MultipleChoiceField(
+        choices=calendar_choices,
+        widget=forms.CheckboxSelectMultiple,
+        required=False,
+        help_text='Velg én eller flere kalendere. La stå tomt for å vise alle.',
     )
+
+    def to_python(self, value):
+        # Existing side panels store a single centre code or 'ALL'.
+        if isinstance(value, str):
+            return [value] if value and value != 'ALL' else []
+        return value or []
+
+    normalize = to_python
 
 
 class ImageFormatChoiceBlock(FieldBlock):

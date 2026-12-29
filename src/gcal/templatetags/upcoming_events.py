@@ -1,6 +1,8 @@
 import datetime as dt
 
 from collections import OrderedDict
+from urllib.parse import urlencode
+
 from django import template
 from django.utils.timezone import now as django_now
 from gcal.models import Event, Centre
@@ -17,16 +19,14 @@ def show_upcoming_events(count, centre_code, display_all):
 
     now = django_now() - dt.timedelta(days=DEBUG_DATE_SKEW)
 
-    try:
-        centre = Centre.objects.get(code=centre_code)
-        title = 'Kommende aktiviteter på {}'.format(centre.title)
-
-        events = centre.events.filter(end__gte=now).order_by('start')
-    except Centre.DoesNotExist:
-        centre = None
-        title = 'Kommende aktiviteter'
-
-        events = Event.objects.filter(end__gte=now).order_by('start')
+    title = 'Kommende aktiviteter'
+    events = Event.objects.filter(end__gte=now).order_by('start')
+    if centre_code:
+        events = events.filter(centre__code__in=centre_code)
+        if len(centre_code) == 1:
+            centre = Centre.objects.filter(code=centre_code[0]).first()
+            if centre:
+                title = 'Kommende aktiviteter på {}'.format(centre.title)
 
     grouped = OrderedDict()
 
@@ -43,6 +43,7 @@ def show_upcoming_events(count, centre_code, display_all):
         'events': events[:count],
         'count': len(events),
         'title': title,
+        'centre_query': urlencode({'centre': centre_code}, doseq=True),
         'full': grouped,
         'display_all': display_all
     }
