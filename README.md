@@ -104,5 +104,5 @@ Page is served at http://localhost:8000
 
 - [ ] Upgrade Wagtail
 - [ ] Move Event streamfield objects to gcal app.
-- [ ] UpcomingEventCentreChoiceField populates from Centre table.
+- [x] UpcomingEventCentreChoiceField lists centres with public calendars.
 - [ ] Centre has 1to1 key with calendar id.

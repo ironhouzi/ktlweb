@@ -15,11 +15,15 @@ def sync_google_calendar(request):
 
 def display(request, month):
     month_number = dt.datetime.strptime(month, '%B').month
+    events = Event.objects.filter(start__month=month_number)
+    centres = request.GET.getlist('centre')
+    if centres:
+        events = events.filter(centre__code__in=centres)
     return render(
         request,
         'gcal/display_month.html',
         {
             'month': month,
-            'events': Event.objects.filter(start__month=month_number)
+            'events': events
         }
     )
